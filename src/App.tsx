@@ -3,9 +3,17 @@ import {
     Shield, Upload, FileCheck, AlertTriangle, ChevronRight,
     LayoutDashboard, Settings, LogOut, CheckCircle2,
     Search, Bell, Filter, Download, ExternalLink, Activity,
-    Database, Cpu, Globe, Lock, Loader2, X, AlertCircle
+    Database, Cpu, Globe, Lock, Loader2, X, AlertCircle,
+    Mic, Copy
 } from 'lucide-react';
-import { analyzeRegulationDoc } from './services/gemini';
+import { analyzeRegulationDoc, transcribeAudio } from './services/gemini';
+
+const AUDIO_EXTENSIONS = ['m4a', 'mp3', 'mp4', 'wav', 'webm', 'ogg', 'aac', 'flac'];
+const isAudioFile = (file: File): boolean => {
+    if (file.type && file.type.startsWith('audio/')) return true;
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return AUDIO_EXTENSIONS.includes(ext);
+};
 
 // --- Global Components ---
 const StatCard = ({ title, value, icon, color, trend }) => (
@@ -86,12 +94,63 @@ const AnalysisResultOverlay = ({ data, onClose }) => (
     </div>
 );
 
+// --- Transcript View ---
+const TranscriptOverlay = ({ fileName, transcript, isAnalyzing, onAnalyze, onClose }) => {
+    const [copied, setCopied] = useState(false);
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(transcript);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        } catch (e) {
+            console.error(e);
+        }
+    };
+    return (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in duration-300">
+            <div className="glass-morphism w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col border border-white/10 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
+                <div className="p-8 border-b border-white/5 flex justify-between items-center bg-white/5">
+                    <div className="flex items-center gap-4">
+                        <div className="bg-primary-600 p-2 rounded-xl"><Mic className="text-white" /></div>
+                        <div>
+                            <h2 className="text-2xl font-black italic tracking-tight text-white">Audio Transcript</h2>
+                            <p className="text-[10px] font-black text-emerald-500/40 uppercase tracking-widest mt-1 truncate max-w-md">{fileName}</p>
+                        </div>
+                    </div>
+                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors"><X size={24} className="text-emerald-500" /></button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-10 custom-scrollbar">
+                    <pre className="whitespace-pre-wrap break-words text-emerald-100 leading-relaxed font-sans text-base">{transcript}</pre>
+                </div>
+
+                <div className="p-8 bg-black/40 border-t border-white/5 flex flex-wrap justify-end gap-4">
+                    <button onClick={handleCopy} className="px-6 py-3 rounded-xl font-black text-emerald-400 hover:text-white hover:bg-white/5 transition-colors flex items-center gap-2 border border-white/5">
+                        <Copy size={18} /> {copied ? '복사됨' : '전사 복사'}
+                    </button>
+                    <button onClick={onClose} className="px-6 py-3 rounded-xl font-black text-emerald-500 hover:text-white transition-colors">닫기</button>
+                    <button
+                        onClick={onAnalyze}
+                        disabled={isAnalyzing}
+                        className="bg-primary-600 hover:bg-primary-500 disabled:bg-white/10 text-white px-8 py-3 rounded-xl font-black shadow-xl shadow-primary-900/40 transition-all flex items-center gap-2"
+                    >
+                        {isAnalyzing ? <Loader2 size={18} className="animate-spin" /> : <FileCheck size={18} />}
+                        {isAnalyzing ? '분석 중...' : '이 전사로 규제 분석'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 // --- Main App Root ---
 export default function App() {
     const [activeTab, setActiveTab] = useState('dashboard');
     const [init, setInit] = useState(false);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [isTranscribing, setIsTranscribing] = useState(false);
     const [analysisResult, setAnalysisResult] = useState(null);
+    const [transcript, setTranscript] = useState<{ fileName: string; text: string } | null>(null);
     const fileInputRef = useRef(null);
 
     useEffect(() => {
@@ -100,7 +159,22 @@ export default function App() {
 
     const handleFileUpload = async (event) => {
         const file = event.target.files[0];
+        event.target.value = '';
         if (!file) return;
+
+        if (isAudioFile(file)) {
+            setIsTranscribing(true);
+            try {
+                const text = await transcribeAudio(file);
+                setTranscript({ fileName: file.name, text });
+            } catch (error) {
+                alert("오디오 전사 중 오류가 발생했습니다. API 키 설정을 확인해 주세요.");
+                console.error(error);
+            } finally {
+                setIsTranscribing(false);
+            }
+            return;
+        }
 
         setIsAnalyzing(true);
 
@@ -108,7 +182,7 @@ export default function App() {
         // 실제 운영시에는 pdfjs-dist 등으로 PDF 텍스트를 추출합니다.
         const mockText = `
       본 시스템은 자율주행 드론을 활용한 도심지 안면 인식 보안 서비스입니다.
-      생체 정보를 실시간으로 수집하여 클라우드 서버에 전송하며, 
+      생체 정보를 실시간으로 수집하여 클라우드 서버에 전송하며,
       잠재적 범죄 도주자를 자동으로 식별하여 추적하는 기능을 포함합니다.
       사용자의 명시적 동의 없이 공공장소에서 상시 모니터링을 수행합니다.
     `;
@@ -117,6 +191,21 @@ export default function App() {
             // 실제 API 호출 (Gemini 서비스 연동)
             const result = await analyzeRegulationDoc(file.name + " " + mockText);
             setAnalysisResult(result);
+        } catch (error) {
+            alert("AI 분석 중 오류가 발생했습니다. API 키 설정을 확인해 주세요.");
+            console.error(error);
+        } finally {
+            setIsAnalyzing(false);
+        }
+    };
+
+    const handleAnalyzeTranscript = async () => {
+        if (!transcript) return;
+        setIsAnalyzing(true);
+        try {
+            const result = await analyzeRegulationDoc(transcript.text);
+            setAnalysisResult(result);
+            setTranscript(null);
         } catch (error) {
             alert("AI 분석 중 오류가 발생했습니다. API 키 설정을 확인해 주세요.");
             console.error(error);
@@ -134,6 +223,15 @@ export default function App() {
         <div className="min-h-screen bg-[#022c22] text-[#ecfdf5] flex font-sans selection:bg-primary-500/40 tracking-tight overflow-hidden">
 
             {analysisResult && <AnalysisResultOverlay data={analysisResult} onClose={() => setAnalysisResult(null)} />}
+            {transcript && (
+                <TranscriptOverlay
+                    fileName={transcript.fileName}
+                    transcript={transcript.text}
+                    isAnalyzing={isAnalyzing}
+                    onAnalyze={handleAnalyzeTranscript}
+                    onClose={() => setTranscript(null)}
+                />
+            )}
 
             <nav className="w-80 bg-black/40 backdrop-blur-3xl border-r border-white/5 flex flex-col shadow-3xl z-50">
                 <div className="p-10 pb-16">
@@ -204,30 +302,36 @@ export default function App() {
                             <section className="glass-morphism p-16 relative overflow-hidden group border border-white/5">
                                 <div className="absolute inset-0 bg-gradient-to-br from-primary-600/5 to-transparent opacity-50"></div>
                                 <div className="relative z-10 flex flex-col items-center text-center">
-                                    <div className={`w-24 h-24 bg-primary-600/20 rounded-[32px] flex items-center justify-center text-primary-400 mb-8 shadow-3xl shadow-primary-900/40 group-hover:scale-110 group-hover:rotate-3 transition-all duration-700 ${isAnalyzing ? 'animate-bounce' : ''}`}>
-                                        {isAnalyzing ? <Loader2 size={48} className="animate-spin" /> : <Upload size={48} />}
+                                    <div className={`w-24 h-24 bg-primary-600/20 rounded-[32px] flex items-center justify-center text-primary-400 mb-8 shadow-3xl shadow-primary-900/40 group-hover:scale-110 group-hover:rotate-3 transition-all duration-700 ${(isAnalyzing || isTranscribing) ? 'animate-bounce' : ''}`}>
+                                        {(isAnalyzing || isTranscribing) ? <Loader2 size={48} className="animate-spin" /> : <Upload size={48} />}
                                     </div>
-                                    <h3 className="text-3xl font-black mb-4 tracking-tight text-white">{isAnalyzing ? "AI 인공지능이 문서를 해독 중입니다..." : "문서 분석 엔진 가동 (AI Mode)"}</h3>
+                                    <h3 className="text-3xl font-black mb-4 tracking-tight text-white">
+                                        {isTranscribing
+                                            ? "AI가 오디오를 전사 중입니다..."
+                                            : isAnalyzing
+                                                ? "AI 인공지능이 문서를 해독 중입니다..."
+                                                : "문서 분석 엔진 가동 (AI Mode)"}
+                                    </h3>
                                     <p className="text-emerald-100/40 max-w-lg mx-auto mb-10 text-lg font-light leading-relaxed">
                                         AI Act 준수 여부를 <span className="text-primary-400 font-bold">Gemini 1.5 Pro</span>가 정밀 분석합니다.<br />
-                                        PDF 문서를 업로드하여 즉시 결과를 확인하세요.
+                                        PDF 문서 또는 음성 파일(m4a, mp3, wav 등)을 업로드하여 즉시 결과를 확인하세요.
                                     </p>
 
                                     <input
                                         type="file"
                                         ref={fileInputRef}
                                         className="hidden"
-                                        accept=".pdf,.txt,.docx"
+                                        accept=".pdf,.txt,.docx,.m4a,.mp3,.mp4,.wav,.webm,.ogg,.aac,.flac,audio/*"
                                         onChange={handleFileUpload}
                                     />
 
                                     <div className="flex flex-wrap justify-center gap-6">
                                         <button
                                             onClick={() => fileInputRef.current.click()}
-                                            disabled={isAnalyzing}
+                                            disabled={isAnalyzing || isTranscribing}
                                             className="bg-primary-600 hover:bg-primary-500 disabled:bg-white/10 text-white px-12 py-5 rounded-2xl font-black text-lg transition-all shadow-2xl shadow-primary-900/60 hover:-translate-y-1 active:translate-y-0"
                                         >
-                                            {isAnalyzing ? "분석 중..." : "새 문서 업로드"}
+                                            {isTranscribing ? "전사 중..." : isAnalyzing ? "분석 중..." : "문서 · 음성 업로드"}
                                         </button>
                                         <button className="bg-white/5 hover:bg-white/10 text-emerald-100 px-12 py-5 rounded-2xl font-black text-lg transition-all border border-white/5 hover:border-white/10">
                                             샘플 결과 보기

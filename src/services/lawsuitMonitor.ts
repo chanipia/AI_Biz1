@@ -10,158 +10,228 @@ import type {
 
 const SNAPSHOT_KEY = "unicornGuard.lawsuit.morningSnapshot";
 const MORNING_CUTOFF_HOUR_KST = 12;
-const TODAY = new Date().toISOString().slice(0, 10);
 
 const fetchedAt = () => new Date().toISOString();
 
-const baseHillstate = (overrides: Partial<LawsuitCase>): LawsuitCase => ({
-    caseNumber: "(미등록 — 민원 준비중)",
-    court: "(관할 미정)",
-    caseName: "힐스테이트 삼성 분양광고 내진설계 미고지 의혹",
-    plaintiff: "분양 계약자",
-    defendant: "시행/시공사 (힐스테이트 삼성)",
+const HILLSTATE_BASE = (overrides: Partial<LawsuitCase>): LawsuitCase => ({
+    caseNumber: "2026가단47517",
+    court: "서울중앙지방법원 민사37단독",
+    caseName: "[전자]채무부존재확인 등 청구의 소 — 힐스테이트 삼성",
+    plaintiff: "김영찬",
+    defendant: "신한자산신탁 / 디에이치개발 / 한국투자저축은행",
     contractDate: "2022-07",
-    status: "민원 준비 / 증거 수집",
+    status: "송달 진행 중",
     nextHearing: null,
-    serviceStatus: "해당없음",
+    serviceStatus: "송달중",
     legalBasis: [],
     evidenceChecklist: [],
     internalReviewer: "윤준원 주임 (로윈)",
-    counselReviewer: "나미라 변호사",
-    counselReviewStatus: "미검토",
+    counselReviewer: "김민중 변호사 (법무법인 로윈)",
+    counselReviewStatus: "검토중",
     events: [],
     fetchedAt: fetchedAt(),
     ...overrides,
 });
 
-const baseDiopera = (overrides: Partial<LawsuitCase>): LawsuitCase => ({
-    caseNumber: "(미등록 — 민원 준비중)",
-    court: "(관할 미정)",
-    caseName: "디오페라 서초 분양광고 내진설계 미고지 의혹",
-    plaintiff: "분양 계약자",
-    defendant: "시행/시공사 (디오페라 서초)",
+const DIOPERA_BASE = (overrides: Partial<LawsuitCase>): LawsuitCase => ({
+    caseNumber: "2026가단47511",
+    court: "서울중앙지방법원 민사45단독",
+    caseName: "[전자]채무부존재확인 등 청구의 소 — 디오페라 서초",
+    plaintiff: "김영찬",
+    defendant: "하나자산신탁 / 한백에셋 / ㈜코우드 / 바로저축은행",
     contractDate: "2022-06",
-    status: "민원 준비 / 증거 수집",
+    status: "송달 진행 중",
     nextHearing: null,
-    serviceStatus: "해당없음",
+    serviceStatus: "송달중",
     legalBasis: [],
     evidenceChecklist: [],
     internalReviewer: "윤준원 주임 (로윈)",
-    counselReviewer: "나미라 변호사",
-    counselReviewStatus: "미검토",
+    counselReviewer: "김민중 변호사 (법무법인 로윈)",
+    counselReviewStatus: "검토중",
     events: [],
     fetchedAt: fetchedAt(),
     ...overrides,
 });
 
+const COMMON_LEGAL_BASIS = [
+    "건축물의 분양에 관한 법률 §8② (계약금 선납 금지 — 강행법규) ★★★★★",
+    "건분법 §12 (위반 시 과태료 1억원 이하 + 계약금 반환 의무)",
+    "표시·광고의 공정화에 관한 법률 §3 (허위·과장광고 금지)",
+    "약관규제법 §3·§5·§6 (소자 인쇄·중요사항 누락)",
+    "대법원 2025.12.24. 선고 2025다215248 (시정명령 시 위반 경중 불문 약정해제권 인정)",
+];
+
+// ====================================================================
+// BASELINE (오전 베이스라인 — 5/3 시점: 송달 도달 결과 미반영 상태)
+// ====================================================================
 const BASELINE_CASES: LawsuitCase[] = [
-    baseHillstate({
+    HILLSTATE_BASE({
+        status: "송달 발송 완료, 도달 결과 미반영",
+        serviceStatus: "송달중",
+        legalBasis: COMMON_LEGAL_BASIS,
         evidenceChecklist: [
-            { name: "원본 분양광고 자료 (2022.07)", status: "확인필요" },
-            { name: "정정공고 사본", status: "확인필요" },
-            { name: "분양계약서 원본", status: "확인필요" },
             {
-                name: "건분법 §6②·§12 PDF (국가법령정보센터)",
-                status: "미보유",
+                name: "계약금 선납 거래내역 (07.06 밤 + 07.07 02:01)",
+                status: "보유",
+                note: "신한자산신탁 입금 — 계약일 전 수령",
             },
+            {
+                name: "분양광고 정정공고 (2026.03.11)",
+                status: "보유",
+                note: "시행사 자기 자백",
+            },
+            {
+                name: "위례신사선 허위광고 자료 (홈페이지 캡처)",
+                status: "보유",
+            },
+            { name: "토지거래허가구역 미표기 분양공고", status: "보유" },
+            { name: "GTX-A/C 광고 팸플릿", status: "보유" },
+            {
+                name: "정보공개청구 결과 (강남구청 최선주 주무관)",
+                status: "보유",
+            },
+            { name: "홈페이지 캡처 25장 + HTML", status: "보유" },
         ],
+        counselReviewStatus: "검토중",
         events: [
-            { date: "2026-04-28", description: "내진설계 미고지 가능성 내부 제기" },
+            { date: "2022-07-06", description: "계약금 선납 1차 (신한자산신탁 야간 입금) — §8② 위반 결정적 증거" },
+            { date: "2022-07-07", description: "계약금 선납 2차 (02:01) → 같은 날 분양계약 체결" },
+            { date: "2026-03-11", description: "시행사 자진 정정공고 (신탁사 미표기 자인)" },
+            { date: "2026-04-21", description: "법무법인 로윈 (김민중 변호사) 선임" },
+            { date: "2026-04-24", description: "서울중앙지법 소장 접수 (2026가단47517) — 민사37단독 배당" },
+            { date: "2026-04-29", description: "로윈 ↔ 한국투자저축은행 통화 — \"인지, 자료 확인\" 답변 + 대출 연장 협의" },
+            { date: "2026-04-30", description: "피고 3명 전원 발송 (신한자산신탁/디에이치개발/한국투자저축은행) — 1차 만기 당일" },
         ],
     }),
-    baseDiopera({
+    DIOPERA_BASE({
+        status: "3/4 도달 확정, 코우드 미반영",
+        serviceStatus: "송달중",
+        legalBasis: COMMON_LEGAL_BASIS,
         evidenceChecklist: [
             {
-                name: "조선경제 신문광고 사진 (2022.06)",
+                name: "계약금 선납 거래내역 (06.17, 계약일 06.20 3일 전)",
                 status: "보유",
-                location: "사용자 보유 자료",
+                note: "하나자산신탁 입금 — §8② 위반",
             },
-            { name: "분양계약서 원본", status: "확인필요" },
             {
-                name: "건분법 §6②·§12 PDF (국가법령정보센터)",
-                status: "미보유",
+                name: "허위 주소 (세움터 1593-1 vs 홈페이지 159-31)",
+                status: "보유",
+                note: "객관적 허위 — 별개 지번",
             },
+            {
+                name: "한백에셋 감사보고서 (104실 미분양)",
+                status: "보유",
+                note: "수량적 허위",
+            },
+            { name: "트리플역세권 거리 미표기", status: "보유" },
+            { name: "계약서 소자 인쇄 원본", status: "보유" },
+            { name: "조선경제 신문광고 사진", status: "보유" },
+            {
+                name: "정보공개청구 결과 (서초구청 배수빈)",
+                status: "보유",
+            },
+            { name: "홈페이지 캡처 14장", status: "보유" },
         ],
+        counselReviewStatus: "검토중",
         events: [
-            {
-                date: "2026-04-28",
-                description: "신문광고 사진 확보, 광고 문구 검토 시작",
-            },
+            { date: "2022-06-17", description: "계약금 선납 (하나자산신탁) — 계약일 3일 전 §8② 위반" },
+            { date: "2022-06-20", description: "분양계약 체결" },
+            { date: "2026-04-21", description: "법무법인 로윈 (김민중 변호사) 선임" },
+            { date: "2026-04-24", description: "서울중앙지법 소장 접수 (2026가단47511) — 민사45단독 배당" },
+            { date: "2026-04-27", description: "피고 4명 전원 발송 (하나자산신탁/한백에셋/코우드/바로저축은행)" },
+            { date: "2026-04-30", description: "피고1 하나자산신탁·피고2 한백에셋·피고4 바로저축은행 도달 확정" },
         ],
     }),
 ];
 
+// ====================================================================
+// LIVE (현재 — 2026-05-08 마지막 동기화 기준)
+// ====================================================================
 const LIVE_CASES: LawsuitCase[] = [
-    baseHillstate({
-        legalBasis: [
-            "건축물의 분양에 관한 법률 §6② (분양광고 의무 기재 — 내진설계 등)",
-            "건분법 §12 (위반 시 과태료)",
-        ],
+    HILLSTATE_BASE({
+        status: "송달 완료 — 답변서 대기",
+        serviceStatus: "송달완료",
+        legalBasis: COMMON_LEGAL_BASIS,
         evidenceChecklist: [
-            { name: "원본 분양광고 자료 (2022.07)", status: "확인필요" },
-            { name: "정정공고 사본", status: "확인필요" },
-            { name: "분양계약서 원본", status: "확인필요" },
             {
-                name: "건분법 §6②·§12 PDF (국가법령정보센터)",
-                status: "미보유",
-                note: "민원 첨부용 다운로드 필요",
+                name: "계약금 선납 거래내역 (07.06 밤 + 07.07 02:01)",
+                status: "보유",
+                note: "신한자산신탁 입금 — 계약일 전 수령",
             },
+            {
+                name: "분양광고 정정공고 (2026.03.11)",
+                status: "보유",
+                note: "시행사 자기 자백",
+            },
+            {
+                name: "위례신사선 허위광고 자료 (홈페이지 캡처)",
+                status: "보유",
+            },
+            { name: "토지거래허가구역 미표기 분양공고", status: "보유" },
+            { name: "GTX-A/C 광고 팸플릿", status: "보유" },
+            {
+                name: "정보공개청구 결과 (강남구청 최선주 주무관)",
+                status: "보유",
+            },
+            { name: "홈페이지 캡처 25장 + HTML", status: "보유" },
         ],
-        counselReviewStatus: "미검토",
+        counselReviewStatus: "검토중",
         events: [
-            { date: "2026-04-28", description: "내진설계 미고지 가능성 내부 제기" },
-            {
-                date: TODAY,
-                description:
-                    "윤준원 주임, 건분법 §6② (2017.04.18 개정) 적용 시점·근거 1차 정리 — 2022.07 분양 시점에 유효",
-            },
-            {
-                date: TODAY,
-                description: "원본 분양광고 자료 확보 가능성 점검 요청 (담당 미지정)",
-            },
+            { date: "2022-07-06", description: "계약금 선납 1차 (신한자산신탁 야간 입금) — §8② 위반 결정적 증거" },
+            { date: "2022-07-07", description: "계약금 선납 2차 (02:01) → 같은 날 분양계약 체결" },
+            { date: "2026-03-11", description: "시행사 자진 정정공고 (신탁사 미표기 자인)" },
+            { date: "2026-04-21", description: "법무법인 로윈 (김민중 변호사) 선임" },
+            { date: "2026-04-24", description: "서울중앙지법 소장 접수 (2026가단47517) — 민사37단독 배당" },
+            { date: "2026-04-29", description: "로윈 ↔ 한국투자저축은행 통화 — \"인지, 자료 확인\" 답변 + 대출 연장 협의" },
+            { date: "2026-04-30", description: "피고 3명 전원 발송 (신한자산신탁/디에이치개발/한국투자저축은행) — 1차 만기 당일" },
+            { date: "2026-05-04", description: "✅ 피고 3명 전원 도달 확정 (D+4)" },
+            { date: "2026-05-06", description: "한국투자저축은행 등기 통지 도달 — 기한이익상실 통지서 + 법적절차수예정통지장" },
+            { date: "2026-05-07", description: "윤준원 주임 카톡 — 모든 피고 정상 도달 확정 보고" },
         ],
     }),
-    baseDiopera({
-        legalBasis: [
-            "건축물의 분양에 관한 법률 §6② (분양광고 의무 기재 — 내진설계 등)",
-            "건분법 §12 (위반 시 과태료)",
-        ],
+    DIOPERA_BASE({
+        status: "3/4 도달 — ㈜코우드 미반영 (5/8 윤주임 확인)",
+        serviceStatus: "송달중",
+        legalBasis: COMMON_LEGAL_BASIS,
         evidenceChecklist: [
             {
-                name: "조선경제 신문광고 사진 (2022.06)",
+                name: "계약금 선납 거래내역 (06.17, 계약일 06.20 3일 전)",
                 status: "보유",
-                location: "사용자 보유 자료",
-                note: "내진설계 항목 명시 여부 시각 확인 필요",
+                note: "하나자산신탁 입금 — §8② 위반",
             },
-            { name: "분양계약서 원본", status: "확인필요" },
             {
-                name: "건분법 §6②·§12 PDF (국가법령정보센터)",
-                status: "미보유",
-                note: "민원 첨부용 다운로드 필요",
+                name: "허위 주소 (세움터 1593-1 vs 홈페이지 159-31)",
+                status: "보유",
+                note: "객관적 허위 — 별개 지번",
             },
+            {
+                name: "한백에셋 감사보고서 (104실 미분양)",
+                status: "보유",
+                note: "수량적 허위",
+            },
+            { name: "트리플역세권 거리 미표기", status: "보유" },
+            { name: "계약서 소자 인쇄 원본", status: "보유" },
+            { name: "조선경제 신문광고 사진", status: "보유" },
+            {
+                name: "정보공개청구 결과 (서초구청 배수빈)",
+                status: "보유",
+            },
+            { name: "홈페이지 캡처 14장", status: "보유" },
         ],
-        counselReviewStatus: "미검토",
+        counselReviewStatus: "검토중",
         events: [
-            {
-                date: "2026-04-28",
-                description: "신문광고 사진 확보, 광고 문구 검토 시작",
-            },
-            {
-                date: TODAY,
-                description:
-                    "윤준원 주임, 건분법 §6② 적용 시점·근거 1차 정리 — 2022.06 분양 시점에 유효",
-            },
-            {
-                date: TODAY,
-                description:
-                    "조선경제 신문광고 사진 내 내진설계 항목 미기재 여부 시각 확인 작업 지정",
-            },
+            { date: "2022-06-17", description: "계약금 선납 (하나자산신탁) — 계약일 3일 전 §8② 위반" },
+            { date: "2022-06-20", description: "분양계약 체결" },
+            { date: "2026-04-21", description: "법무법인 로윈 (김민중 변호사) 선임" },
+            { date: "2026-04-24", description: "서울중앙지법 소장 접수 (2026가단47511) — 민사45단독 배당" },
+            { date: "2026-04-27", description: "피고 4명 전원 발송 (하나자산신탁/한백에셋/코우드/바로저축은행)" },
+            { date: "2026-04-30", description: "피고1 하나자산신탁·피고2 한백에셋·피고4 바로저축은행 도달 확정 (D+3)" },
+            { date: "2026-05-08", description: "⚠ 윤주임 — 피고3 ㈜코우드 송달 미수령 또는 우편 집배원 기재 지연 (단순 지연 vs 도산 시그널 검토 필요)" },
         ],
     }),
 ];
 
 const eventKey = (e: LawsuitEvent) => `${e.date}|${e.description}`;
-const evidenceKey = (e: EvidenceItem) => `${e.name}|${e.status}`;
 const evidenceStatusRank = (s: EvidenceItem["status"]): number =>
     s === "보유" ? 2 : s === "확인필요" ? 1 : 0;
 
@@ -241,12 +311,12 @@ export const diffSinceMorning = (
     baseline: LawsuitSnapshot,
     current: LawsuitCase[]
 ): LawsuitDiff[] => {
-    const baselineByNumber = new Map(
+    const baselineByName = new Map(
         baseline.cases.map((c) => [c.caseName, c])
     );
 
     return current.map((curr) => {
-        const base = baselineByNumber.get(curr.caseName);
+        const base = baselineByName.get(curr.caseName);
         if (!base) {
             return {
                 caseNumber: curr.caseNumber,

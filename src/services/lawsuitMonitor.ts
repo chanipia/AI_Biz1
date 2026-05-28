@@ -190,8 +190,8 @@ const LIVE_CASES: LawsuitCase[] = [
         ],
     }),
     DIOPERA_BASE({
-        status: "3/4 도달 — ㈜코우드 미반영 (5/8 윤주임 확인)",
-        serviceStatus: "송달중",
+        status: "송달 완료 — 답변서 대기 (피고3 코우드 D+9 도달)",
+        serviceStatus: "송달완료",
         legalBasis: COMMON_LEGAL_BASIS,
         evidenceChecklist: [
             {
@@ -226,7 +226,8 @@ const LIVE_CASES: LawsuitCase[] = [
             { date: "2026-04-24", description: "서울중앙지법 소장 접수 (2026가단47511) — 민사45단독 배당" },
             { date: "2026-04-27", description: "피고 4명 전원 발송 (하나자산신탁/한백에셋/코우드/바로저축은행)" },
             { date: "2026-04-30", description: "피고1 하나자산신탁·피고2 한백에셋·피고4 바로저축은행 도달 확정 (D+3)" },
-            { date: "2026-05-08", description: "⚠ 윤주임 — 피고3 ㈜코우드 송달 미수령 또는 우편 집배원 기재 지연 (단순 지연 vs 도산 시그널 검토 필요)" },
+            { date: "2026-05-06", description: "✅ 피고3 ㈜코우드 도달 확정 (D+9) — 답변서 기한 2026.06.05" },
+            { date: "2026-05-12", description: "자동조회 v3.1 실행 — 피고 4명 전원 도달 확정 보고" },
         ],
     }),
 ];

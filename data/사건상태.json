@@ -94,7 +94,9 @@
       },
       {
         "date": "2026.04.27",
-        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달"
+        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.06 도달",
+        "delivered_date": "2026.05.06"
       },
       {
         "date": "2026.04.27",
@@ -118,7 +120,9 @@
       },
       {
         "date": "2026.04.27",
-        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달"
+        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.06 도달",
+        "delivered_date": "2026.05.06"
       },
       {
         "date": "2026.04.27",
@@ -127,12 +131,12 @@
         "delivered_date": "2026.04.30"
       }
     ],
-    "checked_at": "2026-05-08T08:50:18"
+    "checked_at": "2026-05-12T09:00:00"
   },
   "_source": {
     "origin": "Google Drive (chanipia@gmail.com) / 사건조회_결과/사건상태.json",
     "drive_file_id": "1FaNIOoIHTgSn3YbeFn2jJczLBawees-Z",
-    "imported_at": "2026-05-09",
+    "imported_at": "2026-05-12",
     "source_script": "scripts/법원_사건조회.py (Windows + Playwright)",
     "court_url": "https://ssgo.scourt.go.kr/ssgo/index.on?cortId=www"
   }

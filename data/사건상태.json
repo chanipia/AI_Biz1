@@ -1,0 +1,143 @@
+{
+  "힐스테이트 삼성": {
+    "case_id": "2026가단47517",
+    "general": {
+      "case_no": "2026가단47517",
+      "case_name": "[전자]채무부존재확인 등 청구의 소",
+      "panel": "민사37단독(전화:02-530-1838 (본관13층 단독1과))",
+      "filed_date": "2026.04.24",
+      "claim_amount_won": 171900000,
+      "final_result": ",원고소가,피고소가,수리구분,병합구분,상소인,상소일,상소각하일,보존여부/폐기여부,상소각하일,상고기록접수통지서 발송일,인지액,송달료,보관금,종결에 따른 잔액조회",
+      "plaintiff": "김OO",
+      "defendants_summary": "신OOOOOOOOOO 외 2명",
+      "next_hearing": "미지정"
+    },
+    "progress_events": [
+      { "date": "2026.04.24", "content": "소장접수" },
+      {
+        "date": "2026.04.24",
+        "content": "원고 소송대리인 법OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO접수증명서",
+        "result": "2026.04.24 발급"
+      },
+      {
+        "date": "2026.04.30",
+        "content": "피고1 신OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      },
+      {
+        "date": "2026.04.30",
+        "content": "피고2 유OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      },
+      {
+        "date": "2026.04.30",
+        "content": "피고3 주OOOOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      }
+    ],
+    "service_records": [
+      {
+        "date": "2026.04.30",
+        "content": "피고1 신OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      },
+      {
+        "date": "2026.04.30",
+        "content": "피고2 유OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      },
+      {
+        "date": "2026.04.30",
+        "content": "피고3 주OOOOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.04 도달",
+        "delivered_date": "2026.05.04"
+      }
+    ],
+    "checked_at": "2026-05-08T08:49:57"
+  },
+  "디오페라 서초": {
+    "case_id": "2026가단47511",
+    "general": {
+      "case_no": "2026가단47511",
+      "case_name": "[전자]채무부존재확인 등 청구의 소",
+      "panel": "민사45단독(전화:02-530-2233(동관12층 민사단독2과))",
+      "filed_date": "2026.04.24",
+      "claim_amount_won": 153100000,
+      "final_result": ",원고소가,피고소가,수리구분,병합구분,상소인,상소일,상소각하일,보존여부/폐기여부,상소각하일,상고기록접수통지서 발송일,인지액,송달료,보관금,종결에 따른 잔액조회",
+      "plaintiff": "김OO",
+      "defendants_summary": "주OOOOOOOOOO 외 3명",
+      "next_hearing": "미지정"
+    },
+    "progress_events": [
+      { "date": "2026.04.24", "content": "소장접수" },
+      {
+        "date": "2026.04.24",
+        "content": "원고 소송대리인 법OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO접수증명서",
+        "result": "2026.04.24 발급"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고1 주OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고2 주OOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.06 도달",
+        "delivered_date": "2026.05.06"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고4 주OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      }
+    ],
+    "service_records": [
+      {
+        "date": "2026.04.27",
+        "content": "피고1 주OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고2 주OOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고3 주OOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.05.06 도달",
+        "delivered_date": "2026.05.06"
+      },
+      {
+        "date": "2026.04.27",
+        "content": "피고4 주OOOOOOOOOO에게 소장부본/소송안내서/답변서요약표 송달",
+        "result": "2026.04.30 도달",
+        "delivered_date": "2026.04.30"
+      }
+    ],
+    "checked_at": "2026-05-12T09:00:00"
+  },
+  "_source": {
+    "origin": "Google Drive (chanipia@gmail.com) / 사건조회_결과/사건상태.json",
+    "drive_file_id": "1FaNIOoIHTgSn3YbeFn2jJczLBawees-Z",
+    "imported_at": "2026-05-12",
+    "source_script": "scripts/법원_사건조회.py (Windows + Playwright)",
+    "court_url": "https://ssgo.scourt.go.kr/ssgo/index.on?cortId=www"
+  }
+}

@@ -3,9 +3,10 @@ import {
     Shield, Upload, FileCheck, AlertTriangle, ChevronRight,
     LayoutDashboard, Settings, LogOut, CheckCircle2,
     Search, Bell, Filter, Download, ExternalLink, Activity,
-    Database, Cpu, Globe, Lock, Loader2, X, AlertCircle
+    Database, Cpu, Globe, Lock, Loader2, X, AlertCircle, Gavel
 } from 'lucide-react';
 import { analyzeRegulationDoc } from './services/gemini';
+import LawsuitMonitor from './components/LawsuitMonitor';
 
 // --- Global Components ---
 const StatCard = ({ title, value, icon, color, trend }) => (
@@ -151,6 +152,7 @@ export default function App() {
                 <div className="flex-1 px-6 space-y-4">
                     <NavItem active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} icon={<LayoutDashboard />} label="대시보드" />
                     <NavItem active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} icon={<FileCheck />} label="분석 리포트" />
+                    <NavItem active={activeTab === 'lawsuits'} onClick={() => setActiveTab('lawsuits')} icon={<Gavel />} label="소송 모니터" />
                     <NavItem active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={<Settings />} label="설정 센터" />
                 </div>
 
@@ -239,6 +241,7 @@ export default function App() {
                             <RecentReports />
                         </div>
                     )}
+                    {activeTab === 'lawsuits' && <LawsuitMonitor />}
                     {/* ... (기타 페이지 유지) ... */}
                 </main>
             </div>

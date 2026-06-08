@@ -1,22 +1,25 @@
-# 📄 유니콘 가드(Unicorn Guard) 기술 소개서 (초안)
+# 📄 KeyVault 기술 소개서
 
-**본 문서는 2026년 유니콘 브릿지 프로젝트 지원을 위한 기술 증빙 자료입니다.**
+## 1. 개요
+KeyVault는 인터넷·SNS·쇼핑·AI·은행 등 흩어진 자격증명을 한 금고로 모으는
+**제로-나레지(Zero-Knowledge) 비밀번호 관리 플랫폼**입니다. 마스터 비밀번호 하나로
+모든 계정을 관리하고, 암호화 백업으로 핸드폰 교체를 무통증으로 만듭니다.
 
-## 1. 프로젝트 개요
-'유니콘 가드'는 급변하는 글로벌 AI 규제 환경에 대응하기 위한 **AI 기반 마이크로 SaaS**입니다. 기업이 개발한 AI 서비스의 기술 문서를 업로드하면, Gemini 1.5 Pro 모델이 EU AI Act 등 주요 규제 준수 여부를 자동으로 진단합니다.
+## 2. 핵심 기술
+- **Frontend**: React 19, Vite, Tailwind CSS, lucide-react
+- **암호화 코어**: 브라우저 Web Crypto API
+  - 키 파생: PBKDF2-HMAC-SHA256 (310,000회)
+  - 암호화: AES-GCM 256bit (인증된 암호화)
+- **로드맵 인프라**: Firebase(암호화 blob 동기화), Gemini(통계 기반 AI 보안 코치)
 
-## 2. 핵심 기술 스택
-- **Frontend**: React, Tailwind CSS 4.0, Framer Motion (프리미엄 UI/UX 구현)
-- **Backend/Infrastructure**: Firebase (Authentication, Firestore, Storage)
-- **AI Engine**: Google Gemini 1.5 Pro (Deep Document Analysis)
-- **IDE/Workflow**: Google Antigravity & Vibe Coding 방법론 적용
-
-## 3. 선정 이유 및 차별점
-- **딥테크 실현**: 단순한 규칙 기반 체크가 아닌, LLM의 추론 능력을 활용한 비정형 문서 분석 알고리즘 적용
-- **빠른 시장 검증(MVP)**: Google Opal과 Antigravity를 활용한 에이전트 우선 개발 방식으로 개발 기간 70% 단축
-- **확장성**: Firebase Studio를 통한 글로벌 CDN 배포 및 오토스케일링 인프라 확보
+## 3. 차별점
+- **신뢰가 곧 제품**: 서버·개발자도 내용을 볼 수 없는 제로-나레지 설계.
+- **기기 이전 UX 정조준**: 암호화 백업/복원으로 폰 교체 마찰 제거.
+- **한국 현지화 + AI 보안 코치**: 국내 서비스 카탈로그·한국어·로컬 보안 진단.
 
 ## 4. 기대 효과
-- **규제 리스크 감소**: 기업의 법적 리스크를 실시간 점수화하여 가시성 제공
-- **비용 절감**: 수동 법률 검토 대비 분석 속도 100배 이상 향상
-- **유니콘 브릿지 목표**: 1년 내 누적 투자 100억 원 달성 및 글로벌 시장 진출 가속화
+- 비밀번호 재사용/유출로 인한 계정 탈취 리스크 감소.
+- 기기 교체·복구 시간 대폭 단축.
+- Freemium SaaS로 B2C → Family/Business로 확장.
+
+> 보안 세부 설계는 [`SECURITY.md`](./SECURITY.md), 사업 모델은 [`BUSINESS_PLAN.md`](./BUSINESS_PLAN.md) 참고.

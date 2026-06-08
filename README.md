@@ -1,16 +1,74 @@
-# React + Vite
+# 🔐 KeyVault — 제로-나레지(Zero-Knowledge) 통합 자격증명 관리 플랫폼
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 인터넷·SNS·쇼핑·AI·은행 등 흩어진 아이디/비밀번호를 **하나의 금고**로 집중화하고,
+> **마스터 비밀번호 하나**로 안전하게 관리합니다.
+> 핸드폰을 교체해도 암호화 백업 한 번으로 모든 계정이 그대로 이전됩니다.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 왜 만드는가 (Problem)
 
-## React Compiler
+- 관리하는 계정이 수십~수백 개. SNS, 쇼핑몰, AI 서비스, 은행 앱, 오프라인 멤버십까지.
+- **핸드폰을 바꿀 때마다** 로그인 정보를 다시 찾고 재설정하는 게 가장 큰 고통.
+- 결국 사람들은 같은 비밀번호를 **재사용**하거나 메모장/카톡에 평문으로 적어둠 → 보안 사고의 1순위 원인.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 무엇을 제공하는가 (Solution)
 
-## Expanding the ESLint configuration
+| 고민 | KeyVault의 해결 |
+|------|----------------|
+| 흩어진 계정 | 카테고리(SNS/쇼핑/AI/은행/업무/기타)별 **한 화면 집중 관리** |
+| 핸드폰 교체 곤혹 | **암호화 백업 내보내기/가져오기** → 새 기기에서 마스터 비밀번호로 즉시 복원 |
+| 보안 불안 | **제로-나레지 E2E 암호화** — 서버·개발자도 내용을 못 봄 |
+| 약한/재사용 비밀번호 | **로컬 보안 건강검진** + 강력한 비밀번호 생성기 |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 핵심 원칙: 제로-나레지 (Zero-Knowledge)
+
+1. 마스터 비밀번호는 **절대** 기기를 벗어나지 않습니다.
+2. 모든 자격증명은 브라우저에서 **AES-GCM 256bit**로 암호화된 뒤 저장됩니다.
+3. 키는 **PBKDF2-HMAC-SHA256 (310,000회)**로 마스터 비밀번호에서 파생되며 메모리에만 존재합니다.
+4. 따라서 서버가 해킹당해도 유출되는 것은 **복호화 불가능한 암호문 덩어리**뿐입니다.
+
+> 자세한 보안 설계는 [`SECURITY.md`](./SECURITY.md), 사업 모델은 [`BUSINESS_PLAN.md`](./BUSINESS_PLAN.md) 참고.
+
+---
+
+## 기술 스택
+
+- **Frontend**: React 19 + Vite + Tailwind CSS
+- **암호화**: Web Crypto API (브라우저 네이티브, AES-GCM / PBKDF2)
+- **아이콘**: lucide-react
+- **(로드맵) 클라우드 동기화**: Firebase — *암호화된 blob만* 업로드
+- **(로드맵) AI 보안 코치**: Gemini — *비밀번호가 아닌 통계만* 분석
+
+## 실행
+
+```bash
+npm install
+npm run dev      # 개발 서버
+npm run build    # 프로덕션 빌드
+npm run preview  # 빌드 결과 미리보기
+```
+
+## 현재 구현된 MVP 기능
+
+- [x] 마스터 비밀번호 기반 금고 생성 / 잠금 해제
+- [x] 클라이언트 측 AES-GCM 암호화 저장 (제로-나레지)
+- [x] 자격증명 추가/편집/삭제, 카테고리 분류, 즐겨찾기
+- [x] 검색 / 필터
+- [x] 비밀번호 생성기 + 강도 측정기
+- [x] 클립보드 복사 (20초 후 자동 삭제)
+- [x] 미사용 5분 후 자동 잠금
+- [x] **암호화 백업 내보내기 / 가져오기 (폰 교체 시나리오)**
+- [x] 로컬 보안 건강검진 (취약/재사용/오래된 비밀번호)
+
+## 코드 구조
+
+```
+src/
+  lib/
+    crypto.ts     # Web Crypto: 키 파생 + AES-GCM 암복호화
+    vault.ts      # 금고 영속화(localStorage) + 백업 내보내기/가져오기
+    password.ts   # 비밀번호 생성기 + 보안 건강검진
+  types.ts        # Credential / Category 타입
+  App.tsx         # 전체 UI (잠금화면 / 대시보드 / 모달)
+```

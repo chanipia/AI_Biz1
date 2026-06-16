@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>아이돌봄 이용자 챗봇 · 라이브 시연 발표</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root{
+    /* Brand palette — 아이돌봄 파스텔 (포스터 톤) */
+    --blue-900:#10366b;
+    --blue-700:#1f5fb0;
+    --blue-500:#3f87e0;
+    --blue-300:#8fbdf2;
+    --blue-100:#e6f1fd;
+    --blue-50:#f3f8ff;
+    --pink-600:#e85d8a;
+    --pink-500:#f178a0;
+    --pink-300:#f9b4cb;
+    --pink-100:#fde6ef;
+    --mint-500:#27b8a0;
+    --mint-100:#dcf5ef;
+    --amber-500:#f2a417;
+    --amber-100:#fcefd4;
+    --ink:#14213a;
+    --ink-soft:#3e4a66;
+    --ink-mute:#7d88a3;
+    --line:#e3e9f4;
+    --bg:#eef4fc;
+    --card:#ffffff;
+    --shadow:0 18px 50px -22px rgba(26,58,110,.45);
+    --shadow-sm:0 8px 24px -14px rgba(26,58,110,.4);
+    --radius:22px;
+    --font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 12% -8%, var(--blue-100), transparent 60%),
+      radial-gradient(1100px 700px at 100% 110%, var(--pink-100), transparent 55%),
+      var(--bg);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Deck frame ---------- */
+  .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .stage{
+    position:relative;
+    width:min(1180px,94vw);
+    height:min(680px,90vh);
+    aspect-ratio:16/9;
+  }
+  .slide{
+    position:absolute;inset:0;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.7);
+    overflow:hidden;
+    opacity:0;visibility:hidden;
+    transform:translateY(22px) scale(.985);
+    transition:opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+    display:flex;flex-direction:column;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+  .slide.prev{transform:translateY(-14px) scale(.985)}
+
+  .pad{padding:46px 58px}
+  .slide-body{flex:1;display:flex;flex-direction:column;min-height:0}
+
+  /* ---------- Common header ---------- */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:700;letter-spacing:.06em;
+    color:var(--blue-700);text-transform:uppercase;
+  }
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--pink-500)}
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:6px 14px;border-radius:999px;
+    background:var(--blue-100);color:var(--blue-700);
+    font-size:13px;font-weight:700;
+  }
+  .kicker.pink{background:var(--pink-100);color:var(--pink-600)}
+  .kicker.mint{background:var(--mint-100);color:var(--mint-500)}
+  .kicker.amber{background:var(--amber-100);color:#b9790a}
+  h2.title{font-size:33px;font-weight:800;letter-spacing:-.02em;line-height:1.18;margin-top:14px}
+  h2.title .hl{color:var(--blue-700)}
+  h2.title .hl-pink{color:var(--pink-600)}
+  .subtitle{margin-top:10px;color:var(--ink-soft);font-size:15.5px;line-height:1.6;max-width:64ch}
+  .rule{height:4px;width:54px;border-radius:4px;margin-top:16px;
+    background:linear-gradient(90deg,var(--blue-500),var(--pink-500))}
+
+  /* ---------- Slide chrome (footer/nav) ---------- */
+  .chrome{
+    position:absolute;left:0;right:0;bottom:0;height:44px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;font-size:12px;color:var(--ink-mute);
+    border-top:1px solid var(--line);background:rgba(255,255,255,.55);
+    backdrop-filter:blur(4px);
+  }
+  .chrome .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue-700)}
+  .chrome .brand b{color:var(--pink-600)}
+  .progress{position:absolute;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--blue-500),var(--pink-500));z-index:5;transition:width .4s ease;border-radius:0 4px 4px 0}
+
+  /* ---------- COVER ---------- */
+  .cover{
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(241,120,160,.20), transparent 60%),
+      radial-gradient(900px 600px at -5% 110%, rgba(63,135,224,.22), transparent 55%),
+      linear-gradient(135deg,#0f3a78,#1f5fb0 55%,#3f87e0);
+    color:#fff;justify-content:center;align-items:flex-start;
+  }
+  .cover .pad{padding:0 64px}
+  .cover-badge{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:700;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    backdrop-filter:blur(6px);
+  }
+  .cover h1{font-size:52px;line-height:1.12;font-weight:800;letter-spacing:-.025em;margin-top:20px}
+  .cover h1 .bom{color:#ffd1e0}
+  .cover .lead{margin-top:18px;font-size:18px;line-height:1.6;color:rgba(255,255,255,.92);max-width:60ch}
+  .cover .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+  .cover .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 15px;border-radius:12px;font-size:13.5px;font-weight:600;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+  }
+  .cover .chip .ic{font-size:15px}
+  .cover-deco{position:absolute;right:54px;top:50%;transform:translateY(-50%);
+    width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,.04) 70%);
+    border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 60px rgba(255,255,255,.12)}
+  .cover-deco .mic{font-size:90px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.25))}
+
+  /* ---------- Generic layout helpers ---------- */
+  .grid{display:grid;gap:18px;margin-top:24px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:var(--blue-50);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;box-shadow:var(--shadow-sm);
+    position:relative;overflow:hidden;
+  }
+  .card .ch{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--ink)}
+  .card .ic-badge{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    font-size:19px;flex:none;background:var(--blue-100);color:var(--blue-700)}
+  .card.pink{background:var(--pink-100)} .card.pink .ic-badge{background:#fff;color:var(--pink-600)}
+  .card.mint{background:var(--mint-100)} .card.mint .ic-badge{background:#fff;color:var(--mint-500)}
+  .card.amber{background:var(--amber-100)} .card.amber .ic-badge{background:#fff;color:#b9790a}
+  .card p{margin-top:10px;color:var(--ink-soft);font-size:14.5px;line-height:1.62}
+  .card .big{font-size:30px;font-weight:800;color:var(--blue-700);margin-top:6px}
+
+  ul.clean{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:9px}
+  ul.clean li{position:relative;padding-left:26px;color:var(--ink-soft);font-size:14.5px;line-height:1.55}
+  ul.clean li::before{content:'';position:absolute;left:4px;top:8px;width:9px;height:9px;border-radius:3px;
+    background:linear-gradient(135deg,var(--blue-500),var(--pink-500))}
+  ul.clean li b{color:var(--ink)}
+
+  /* ---------- Data table ---------- */
+  table.tbl{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;font-size:14px}
+  table.tbl thead th{
+    background:var(--blue-700);color:#fff;font-weight:700;padding:11px 14px;text-align:left;
+    font-size:13px;letter-spacing:.02em}
+  table.tbl thead th:first-child{border-radius:12px 0 0 0}
+  table.tbl thead th:last-child{border-radius:0 12px 0 0}
+  table.tbl tbody td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+  table.tbl tbody tr:nth-child(even){background:var(--blue-50)}
+  table.tbl tbody tr.focus{background:var(--pink-100)}
+  table.tbl tbody tr.focus td{color:var(--pink-600);font-weight:700}
+  .tag{display:inline-block;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;
+    background:var(--mint-100);color:var(--mint-500)}
+  .tag.full{background:var(--amber-100);color:#b9790a}
+
+  /* ---------- Section divider ---------- */
+  .divider{
+    color:#fff;align-items:center;justify-content:center;text-align:center;
+    background:
+      radial-gradient(700px 460px at 20% 10%, rgba(241,120,160,.32), transparent 60%),
+      linear-gradient(135deg,#143d7d,#2a6ac0);
+  }
+  .divider.act2{background:
+      radial-gradient(700px 460px at 80% 90%, rgba(241,120,160,.42), transparent 60%),
+      linear-gradient(135deg,#7a2350,#c0407a 60%,#1f5fb0)}
+  .divider .act-no{font-size:17px;font-weight:800;letter-spacing:.3em;opacity:.85}
+  .divider h2{font-size:46px;font-weight:800;letter-spacing:-.02em;margin-top:14px}
+  .divider p{margin-top:16px;font-size:17px;color:rgba(255,255,255,.9);max-width:50ch}
+  .divider .timepill{margin-top:24px;display:inline-flex;gap:10px;align-items:center;
+    padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:14px}
+
+  /* ---------- Storyboard ---------- */
+  .sb-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .sb-list{margin-top:16px;display:flex;flex-direction:column;gap:11px;overflow:hidden}
+  .step{
+    display:grid;grid-template-columns:54px 1fr;gap:16px;align-items:stretch;
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:13px 16px;box-shadow:var(--shadow-sm);
+  }
+  .step .sno{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:var(--blue-100);color:var(--blue-700);border-radius:11px;font-weight:800;
+  }
+  .step .sno .n{font-size:17px}
+  .step .sno .t{font-size:10.5px;font-weight:700;color:var(--blue-500);letter-spacing:.02em}
+  .step.pink .sno{background:var(--pink-100);color:var(--pink-600)} .step.pink .sno .t{color:var(--pink-500)}
+  .step .body{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .step .scene{font-size:12.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px}
+  .step .scene .scenetag{font-size:11px;font-weight:700;color:var(--ink-mute);
+    background:var(--blue-50);border:1px solid var(--line);padding:2px 8px;border-radius:7px}
+  .bubble-row{display:flex;gap:10px;flex-wrap:wrap}
+  .bubble{font-size:12.8px;line-height:1.5;padding:8px 12px;border-radius:11px;max-width:100%;flex:1 1 280px}
+  .bubble .who{font-size:10.5px;font-weight:800;letter-spacing:.03em;display:block;margin-bottom:3px;opacity:.85}
+  .bubble.user{background:var(--blue-100);color:var(--blue-900);border:1px solid #cfe2fa}
+  .bubble.user .who{color:var(--blue-700)}
+  .bubble.bot{background:var(--pink-100);color:#7a2c4a;border:1px solid #f8cfde}
+  .bubble.bot .who{color:var(--pink-600)}
+
+  /* ---------- Checklist ---------- */
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:18px}
+  .chk{display:flex;gap:11px;align-items:flex-start;font-size:13.6px;line-height:1.45;color:var(--ink-soft)}
+  .chk .box{width:21px;height:21px;border-radius:7px;flex:none;display:grid;place-items:center;
+    font-size:12px;font-weight:900;color:#fff;background:var(--mint-500);margin-top:1px}
+  .chk .box.warn{background:var(--amber-500)}
+  .chk b{color:var(--ink)}
+  .chk .cat{font-size:11px;font-weight:800;color:var(--blue-700);background:var(--blue-100);
+    padding:1px 7px;border-radius:6px;margin-right:5px;vertical-align:middle}
+
+  /* ---------- Key points ---------- */
+  .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+  .kp .col{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px;
+    box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+  .kp .col::before{content:'';position:absolute;inset:0 auto 0 0;width:5px;
+    background:linear-gradient(var(--blue-500),var(--pink-500))}
+  .kp .num{font-size:13px;font-weight:800;color:var(--blue-500)}
+  .kp .emo{font-size:34px;margin-top:6px}
+  .kp h3{font-size:18px;font-weight:800;margin-top:10px;line-height:1.3}
+  .kp p{margin-top:9px;font-size:14px;line-height:1.6;color:var(--ink-soft)}
+
+  /* ---------- Closing ---------- */
+  .closing{background:linear-gradient(135deg,#0f3a78,#1f5fb0 55%,#3f87e0);color:#fff;
+    align-items:center;justify-content:center;text-align:center}
+  .closing h2{font-size:40px;font-weight:800;letter-spacing:-.02em}
+  .closing h2 .bom{color:#ffd1e0}
+  .closing p{margin-top:16px;font-size:17px;color:rgba(255,255,255,.92);max-width:54ch}
+  .closing .next{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+  .closing .nx{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+    border-radius:14px;padding:16px 20px;text-align:left;max-width:330px}
+  .closing .nx .t{font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center}
+  .closing .nx p{margin-top:8px;font-size:13px;color:rgba(255,255,255,.85)}
+
+  .step:nth-child(1){animation-delay:.05s}
+  .reveal>*{opacity:0;transform:translateY(12px);animation:rise .5s forwards}
+  .slide.active .reveal>*{animation-play-state:running}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .reveal>*:nth-child(1){animation-delay:.06s}
+  .reveal>*:nth-child(2){animation-delay:.13s}
+  .reveal>*:nth-child(3){animation-delay:.20s}
+  .reveal>*:nth-child(4){animation-delay:.27s}
+  .reveal>*:nth-child(5){animation-delay:.34s}
+  .reveal>*:nth-child(6){animation-delay:.41s}
+  .reveal>*:nth-child(7){animation-delay:.48s}
+  .reveal>*:nth-child(8){animation-delay:.55s}
+  .reveal>*:nth-child(9){animation-delay:.62s}
+
+  /* ---------- Nav controls ---------- */
+  .controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;z-index:30;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;box-shadow:var(--shadow-sm)}
+  .controls button{border:none;background:var(--blue-700);color:#fff;width:34px;height:34px;
+    border-radius:50%;font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+  .controls button:hover{background:var(--blue-900)}
+  .controls button:disabled{opacity:.35;cursor:default}
+  .controls .count{font-size:13px;font-weight:700;color:var(--ink-soft);min-width:54px;text-align:center}
+  .dots{display:flex;gap:6px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--blue-300);cursor:pointer;transition:.2s}
+  .dots i.on{background:var(--pink-500);transform:scale(1.25)}
+  .hint{position:fixed;top:16px;right:20px;font-size:12px;color:var(--ink-mute);z-index:30;
+    background:rgba(255,255,255,.7);padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+
+  @media (max-width:760px){
+    .pad{padding:30px 26px}.cover h1{font-size:34px}.cover-deco{display:none}
+    .g2,.g3,.kp,.check-grid{grid-template-columns:1fr}
+    .bubble{flex-basis:100%}
+  }
+  @media print{
+    body{overflow:visible;background:#fff}
+    .deck{position:static}.stage{width:100%;height:auto}
+    .slide{position:relative;opacity:1!important;visibility:visible!important;transform:none!important;
+      page-break-after:always;margin-bottom:18px;box-shadow:none;border:1px solid var(--line)}
+    .controls,.hint,.progress{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → 또는 Space · F 전체화면</div>
+
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- 1. COVER -->
+    <section class="slide cover">
+      <div class="cover-deco"><span class="mic">🎙️</span></div>
+      <div class="pad reveal">
+        <span class="cover-badge">🌸 2026 아이돌봄 서비스 · 라이브 데모</span>
+        <h1>아이돌봄 이용자 챗봇<br><span class="bom">음성 대화</span>로 신청하다</h1>
+        <p class="lead">말 한마디로 익일 <b>단기 돌봄</b>을 신청하고, 같은 내용을 <b>정기 신청</b>으로 이어가는 과정을 라이브로 시연합니다.</p>
+        <div class="meta">
+          <span class="chip"><span class="ic">⏱️</span> 소요 약 4분</span>
+          <span class="chip"><span class="ic">🎬</span> 2막 구성 · S1–S9</span>
+          <span class="chip"><span class="ic">🌐</span> idolbom.ai.kr</span>
+          <span class="chip"><span class="ic">📅</span> 2026. 6. 16</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 개요 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <span class="eyebrow"><span class="dot"></span>OVERVIEW · 개요</span>
+        <h2 class="title">왜 <span class="hl">음성 챗봇</span>인가 — 신청의 <span class="hl-pink">편의성·연속성·효율</span></h2>
+        <div class="rule"></div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="ch"><span class="ic-badge">🎯</span>목적</div>
+            <p>음성 대화만으로 ① 익일 단기 돌봄 신청, ② 동일 돌봄의 정기 전환을 보여 도입 효과를 직관적으로 전달.</p>
+          </div>
+          <div class="card pink">
+            <div class="ch"><span class="ic-badge">🗺️</span>시연 범위</div>
+            <p>자연어(음성) 진입 → 단기 안내·작성·제출 → 정기 안내 → 단기 기반 정기 작성 → 정기 제출까지.</p>
+          </div>
+          <div class="card mint">
+            <div class="ch"><span class="ic-badge">⏱️</span>소요 시간</div>
+            <div class="big">약 4분</div>
+            <p>단기·정기 <b>제출 버튼은 발표자가 직접</b> 클릭 — 자동 제출이 아닙니다.</p>
+          </div>
+        </div>
+        <ul class="clean" style="margin-top:20px">
+          <li><b>별도 기획:</b> 공식 사이트 대비 <b>Before &amp; After</b> 비교 영상은 ‘시연2’로 분리해 진행합니다.</li>
+        </ul>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>02 · 개요</span></div>
+    </section>
+
+    <!-- 3. 시연 설정 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <span class="eyebrow"><span class="dot"></span>SETUP · 시연 설정</span>
+        <h2 class="title">사전 등록 데이터 &amp; <span class="hl">핵심 업무 규칙</span></h2>
+        <div class="rule"></div>
+        <div class="grid g2" style="grid-template-columns:1.15fr .85fr;align-items:start">
+          <div>
+            <table class="tbl">
+              <thead><tr><th>구분</th><th>이름</th><th>생년월일</th><th>판정</th></tr></thead>
+              <tbody>
+                <tr><td>첫째</td><td>김철수</td><td>2014.11.01</td><td><span class="tag">시간제·다형(B)</span></td></tr>
+                <tr class="focus"><td>둘째 ◀ 시연 대상</td><td>김영희</td><td>2017.03.04</td><td><span class="tag">시간제·다형(B)</span></td></tr>
+                <tr><td>셋째</td><td>김아기</td><td>2023.06.01</td><td><span class="tag full">종일제</span></td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top:12px;font-size:13px;color:var(--ink-mute)">발화 속 <b>“둘째”</b> → 챗봇이 <b style="color:var(--pink-600)">김영희(childId 2)</b>로 해석합니다.</p>
+          </div>
+          <div class="card amber">
+            <div class="ch"><span class="ic-badge">📌</span>핵심 업무 규칙</div>
+            <ul class="clean" style="margin-top:12px">
+              <li>단기는 <b>오늘부터 5일 이내</b> 날짜만 신청 가능</li>
+              <li>정기는 <b>직전 단기 내용을 이어받아</b> 자동 작성(재입력 없음)</li>
+              <li>진입 시 <b>오늘 날짜 기본 선택</b> · 챗봇 작성 후 이동 시 그 내용으로 진입</li>
+              <li>흐름 이탈 시 단기 폼 <b>초기화</b> → 깨끗한 빈 폼 확보</li>
+              <li><b>역할 경계:</b> 챗봇은 상태만 채우고, <b>제출은 이용자가 직접</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>03 · 시연 설정</span></div>
+    </section>
+
+    <!-- 4. 흐름 개요 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <span class="eyebrow"><span class="dot"></span>STORYBOARD · 흐름 개요</span>
+        <h2 class="title">두 개의 막으로 진행하는 <span class="hl">4분 시나리오</span></h2>
+        <div class="rule"></div>
+        <div class="grid g2">
+          <div class="card">
+            <div class="ch"><span class="ic-badge">🚨</span>1막 · 긴급 단기 신청</div>
+            <p>“내일 이용하고 싶어”라는 자연어 한마디로 단기 신청에 진입 → 둘째·시간·알레르기까지 음성으로 작성 → 발표자가 제출.</p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <span class="kicker">S1 오프닝</span><span class="kicker">S2 음성 진입</span><span class="kicker">S3 안내·이동</span><span class="kicker">S4 작성</span><span class="kicker">S5 제출</span>
+            </div>
+            <p style="margin-top:12px;font-weight:700;color:var(--blue-700)">⏱️ 0:00 → 1:50</p>
+          </div>
+          <div class="card pink">
+            <div class="ch"><span class="ic-badge">🔁</span>2막 · 정기 신청 전환</div>
+            <p>“매주 방금처럼 신청하고 싶어” → 지난 단기 내용을 가져와 정기 신청서 자동 작성 → 발표자가 제출 → 신청현황 반영 확인.</p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <span class="kicker pink">S6 전환</span><span class="kicker pink">S7 자동 작성</span><span class="kicker pink">S8 제출 준비</span><span class="kicker pink">S9 마무리</span>
+            </div>
+            <p style="margin-top:12px;font-weight:700;color:var(--pink-600)">⏱️ 2:20 → 3:40</p>
+          </div>
+        </div>
+        <p style="margin-top:18px;font-size:13px;color:var(--ink-mute)">※ ‘누적’ 시간은 핵심 흐름 기준 대략 시점이며, 음성 모드 UI는 백엔드 음성 방식에 따라 달라질 수 있습니다.</p>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>04 · 흐름 개요</span></div>
+    </section>
+
+    <!-- 5. ACT 1 divider -->
+    <section class="slide divider">
+      <div class="pad reveal" style="display:flex;flex-direction:column;align-items:center">
+        <span class="act-no">ACT 1</span>
+        <h2>긴급 단기 신청</h2>
+        <p>음성 한마디로 익일 돌봄을 신청하는 가장 급박한 순간</p>
+        <span class="timepill">⏱️ 0:00 — 1:50 · 장면 S1–S5</span>
+      </div>
+    </section>
+
+    <!-- 6. ACT1 storyboard S1-S3 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <div class="sb-head">
+          <span class="kicker">🚨 1막 · 긴급 단기 신청</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ink-mute)">S1 → S3 · 진입</span>
+        </div>
+        <div class="sb-list">
+          <div class="step">
+            <div class="sno"><span class="n">S1</span><span class="t">0:00</span></div>
+            <div class="body">
+              <div class="scene">오프닝 <span class="scenetag">홈 · 챗봇 위젯 노출</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 내레이션</span>“음성만으로 급한 돌봄을 신청해 보겠습니다.”</div>
+                <div class="bubble bot"><span class="who">🤖 화면</span>idolbom.ai.kr 홈, 우하단 챗봇 위젯 대기 상태.</div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sno"><span class="n">S2</span><span class="t">0:15</span></div>
+            <div class="body">
+              <div class="scene">음성 모드 진입 <span class="scenetag">마이크 → 음성 오버레이</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 동작</span>(마이크 버튼 탭)</div>
+                <div class="bubble bot"><span class="who">🤖 화면</span>음성 오버레이 전환 · ‘말씀해 주세요’ 표시.</div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sno"><span class="n">S3</span><span class="t">0:40</span></div>
+            <div class="body">
+              <div class="scene">자연어 질문 → 단기 안내·이동 <span class="scenetag">홈 → 단기 신청 페이지 자동 전환</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>“내일 아이돌봄을 이용하고 싶은데 어떻게 해야 해?”</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“급하실 땐 단기 돌봄 신청을 도와드릴게요. 신청서 작성 페이지로 이동할게요.”</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>06 · 1막 S1–S3</span></div>
+    </section>
+
+    <!-- 7. ACT1 storyboard S4-S5 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <div class="sb-head">
+          <span class="kicker">🚨 1막 · 긴급 단기 신청</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ink-mute)">S4 → S5 · 작성·제출</span>
+        </div>
+        <div class="sb-list">
+          <div class="step">
+            <div class="sno"><span class="n">S4</span><span class="t">1:20</span></div>
+            <div class="body">
+              <div class="scene">단기 신청 내역 작성 <span class="scenetag">날짜·시간·아동·요청사항 하이라이트</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>“둘째 아이로 내일 오전 9시부터 12시까지 부탁해. 둘째가 견과류 알레르기가 있어서 참고해줘.”</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“둘째(김영희)로 7월 1일 오전 9–12시로 작성할게요. 요청사항에 견과류 알레르기 참고를 추가했습니다. 필수 항목이 모두 채워졌어요 — 내역 확인 후 하단 제출 버튼을 눌러주세요.”</div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sno"><span class="n">S5</span><span class="t">1:50</span></div>
+            <div class="body">
+              <div class="scene">신청내역 → 제출 <span class="scenetag">제출 버튼 발표자 직접 클릭</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>“확인했어, 신청할게.” (제출 버튼 직접 클릭)</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“내용 확인 후 신청서 제출 버튼을 직접 눌러주세요.” → <b>단기 신청 접수 완료.</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:14px;font-size:13px;color:var(--ink-mute)">✅ <b>HITL 안전장치</b> — 챗봇은 폼을 채우기만, 최종 제출은 사람이 결정합니다.</p>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>07 · 1막 S4–S5</span></div>
+    </section>
+
+    <!-- 8. ACT 2 divider -->
+    <section class="slide divider act2">
+      <div class="pad reveal" style="display:flex;flex-direction:column;align-items:center">
+        <span class="act-no">ACT 2</span>
+        <h2>정기 신청 전환</h2>
+        <p>한 번 말한 내용이 그대로 이어지는 연속성의 순간</p>
+        <span class="timepill">⏱️ 2:20 — 3:40 · 장면 S6–S9</span>
+      </div>
+    </section>
+
+    <!-- 9. ACT2 storyboard S6-S9 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <div class="sb-head">
+          <span class="kicker pink">🔁 2막 · 정기 신청 전환</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ink-mute)">S6 → S9</span>
+        </div>
+        <div class="sb-list">
+          <div class="step pink">
+            <div class="sno"><span class="n">S6</span><span class="t">2:20</span></div>
+            <div class="body">
+              <div class="scene">정기 신청 화면으로 이동 <span class="scenetag">신청현황 → 정기</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>“둘째 아이를 매주 방금처럼 아이돌봄 신청하고 싶어.”</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“정기 돌봄 신청으로 도와드릴게요. 지난 단기 내용을 가져와 채울게요.”</div>
+              </div>
+            </div>
+          </div>
+          <div class="step pink">
+            <div class="sno"><span class="n">S7</span><span class="t">3:00</span></div>
+            <div class="body">
+              <div class="scene">단기 기반 정기 자동 작성 <span class="scenetag">아동·요일·시간 자동 채움</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>“응, 그렇게 해줘.”</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“김영희, 오전 9–12시 기준으로 정기 신청서를 작성했어요.” (fill → 정기 폼 입력)</div>
+              </div>
+            </div>
+          </div>
+          <div class="step pink">
+            <div class="sno"><span class="n">S8</span><span class="t">3:25</span></div>
+            <div class="body">
+              <div class="scene">정기 제출 준비 <span class="scenetag">버튼 직접 클릭</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 이용자</span>(제출 버튼 직접 클릭)</div>
+                <div class="bubble bot"><span class="who">🤖 챗봇</span>“정기 신청서를 준비했어요. 확인 후 제출하면 접수돼요.” → <b>정기 신청 접수 완료.</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="step pink">
+            <div class="sno"><span class="n">S9</span><span class="t">3:40</span></div>
+            <div class="body">
+              <div class="scene">마무리 <span class="scenetag">신청현황 반영 확인</span></div>
+              <div class="bubble-row">
+                <div class="bubble user"><span class="who">🎤 내레이션</span>“급한 단기부터 정기 전환까지, 음성 대화로 마쳤습니다.”</div>
+                <div class="bubble bot"><span class="who">🤖 화면</span>신청현황에 단기·정기 결과 표시.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>09 · 2막 S6–S9</span></div>
+    </section>
+
+    <!-- 10. 기술 체크리스트 -->
+    <section class="slide">
+      <div class="pad slide-body reveal">
+        <span class="eyebrow"><span class="dot"></span>READINESS · 기술 준비</span>
+        <h2 class="title">시연 직전 <span class="hl">체크리스트</span></h2>
+        <div class="rule"></div>
+        <div class="check-grid">
+          <div class="chk"><span class="box">✓</span><span><span class="cat">환경</span>idolbom.ai.kr 접속·로딩 정상, <b>위젯 노출</b> 확인</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">환경</span>단기 라우트 <b>/members/temp</b> 정상 진입</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">환경</span>정기 라우트 <b>/members/regular</b> 정상 진입</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">환경</span>세션(session_id=MOGEF) 초기화 — <b>빈 폼 확보</b></span></div>
+          <div class="chk"><span class="box warn">!</span><span><span class="cat">연속성</span>정기가 단기 내용 이어받는지 사전검증 <b>(정기 fill 동작 확인 필요)</b></span></div>
+          <div class="chk"><span class="box warn">!</span><span><span class="cat">STT</span>브라우저 Web Speech API(ko-KR) · 백엔드 /stt 미완성 — <b>크롬 사용</b></span></div>
+          <div class="chk"><span class="box warn">!</span><span><span class="cat">TTS</span>브라우저 speechSynthesis 임시 · <b>음량·속도 사전 점검</b></span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">음성</span>마이크 권한 허용 확인</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">데이터</span>사전 등록 아동 <b>3명 노출</b> 확인</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">폼</span>진입 시 <b>오늘 날짜 자동 선택</b> 동작</span></div>
+          <div class="chk"><span class="box warn">!</span><span><span class="cat">네트워크</span>SSE 스트리밍 안정 회선 · <b>백업 핫스팟</b> 준비</span></div>
+          <div class="chk"><span class="box">✓</span><span><span class="cat">디바이스</span><b>크롬 브라우저</b> 접속 확인</span></div>
+        </div>
+        <p style="margin-top:16px;font-size:13px;color:var(--ink-mute)">🟢 정상 확인 · 🟠 시연 전 반드시 재점검 항목</p>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>10 · 체크리스트</span></div>
+    </section>
+
+    <!-- 11. 핵심 포인트 -->
+    <section class="slide">
+      <div class="pad slide-body reveal" style="justify-content:center">
+        <span class="eyebrow"><span class="dot"></span>KEY MESSAGE · 핵심 포인트</span>
+        <h2 class="title">심사위원이 가져갈 <span class="hl">세 가지 메시지</span></h2>
+        <div class="kp">
+          <div class="col">
+            <div class="num">POINT 01</div><div class="emo">💬</div>
+            <h3>일상어 한마디로 시작</h3>
+            <p>“내일 이용하고 싶어” 같은 자연어로 별도 메뉴 탐색 없이 <b>바로 단기 신청</b>에 진입.</p>
+          </div>
+          <div class="col">
+            <div class="num">POINT 02</div><div class="emo">🔗</div>
+            <h3>한 번 말하면 이어진다</h3>
+            <p>단기 신청 내용을 토대로 <b>정기 신청서까지 자동 작성</b> — 재입력이 없습니다.</p>
+          </div>
+          <div class="col">
+            <div class="num">POINT 03</div><div class="emo">🛡️</div>
+            <h3>사람이 최종 결정</h3>
+            <p>단기·정기 제출 모두 <b>이용자가 직접 버튼</b>을 누르는 HITL 안전장치.</p>
+          </div>
+        </div>
+      </div>
+      <div class="chrome"><span class="brand">아이돌<b>봄</b> · 이용자 챗봇</span><span>11 · 핵심 포인트</span></div>
+    </section>
+
+    <!-- 12. CLOSING / 다음 단계 -->
+    <section class="slide closing">
+      <div class="pad reveal" style="display:flex;flex-direction:column;align-items:center">
+        <span class="cover-badge">🌸 NEXT · 다음 단계</span>
+        <h2>급한 단기부터 정기 전환까지,<br><span class="bom">음성 대화</span> 하나로</h2>
+        <div class="next">
+          <div class="nx">
+            <div class="t">🎬 시연2 · Before &amp; After</div>
+            <p>공식 사이트 단기신청 vs 완성형 챗봇의 한 번의 대화 신청·변경을 비교해 편리함을 직관 대비(별도 기획).</p>
+          </div>
+          <div class="nx">
+            <div class="t">⚙️ 기술 고도화</div>
+            <p>백엔드 STT/TTS 연동, 정기 자동작성(fill) 액션 구현·검증, capability 계약 일반화로 정확도·확장성 강화.</p>
+          </div>
+        </div>
+        <p style="margin-top:26px;font-size:15px;opacity:.8">감사합니다 · idolbom.ai.kr</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="controls">
+  <button id="prev" aria-label="이전">‹</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">12</span></span>
+  <button id="next" aria-label="다음">›</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const total=slides.length;
+  let i=0;
+  const cur=document.getElementById('cur'),tot=document.getElementById('tot');
+  const prog=document.getElementById('progress');
+  const dotsWrap=document.getElementById('dots');
+  tot.textContent=total;
+  slides.forEach((_,k)=>{const d=document.createElement('i');d.onclick=()=>go(k);dotsWrap.appendChild(d);});
+  const dots=[...dotsWrap.children];
+  function render(){
+    slides.forEach((s,k)=>{
+      s.classList.toggle('active',k===i);
+      s.classList.toggle('prev',k<i);
+    });
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    cur.textContent=i+1;
+    prog.style.width=((i+1)/total*100)+'%';
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===total-1;
+  }
+  function go(n){i=Math.max(0,Math.min(total-1,n));render();}
+  function next(){go(i+1);} function prev(){go(i-1);}
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home')go(0);
+    else if(e.key==='End')go(total-1);
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  // touch swipe
+  let sx=null;
+  document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50){dx<0?next():prev();}sx=null;
+  },{passive:true});
+  render();
+</script>
+</body>
+</html>
